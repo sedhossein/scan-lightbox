@@ -64,6 +64,17 @@ test('shows a picture when there is no scan', async ({page}) => {
   await expect(page.locator('#picture')).toBeVisible();
 });
 
+test('compares first with a scan of the same exam', async ({page}) => {
+  const scan = (series, study, title) => dicomFile(title,
+    {series, study, number: 1, modality: 'CT', title, position: 0,
+      spacing: 1, window: [100, 200]}, 8, 8, new Int16Array(64));
+  await page.locator('#files-input').setInputFiles(await Promise.all([
+    scan(1, 1, 'A first'), scan(2, 2, 'B other exam'), scan(3, 1, 'C same')
+  ].map(upload)));
+  await show(page, 'A first');
+  await expect(page.locator('#other option').first()).toHaveText('1. C same');
+});
+
 test.describe('with a hospital folder', () => {
 
   test.beforeEach(async ({page, data}) => {

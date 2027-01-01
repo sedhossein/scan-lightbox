@@ -8,7 +8,7 @@ Your hospital gave you a download or a CD full of files you cannot open?
 Choose that folder here. Every scan and report appears in one list, ready to
 zoom, scroll and compare.
 
-![Knee MRI open in Scan Lightbox, with the list of scans](docs/images/viewer.png)
+![Going through CT slices, zooming in and out, measuring and comparing two scans](docs/images/demo.gif)
 
 - **Private:** your files stay on your computer. Nothing is uploaded, and
   there is no account.
@@ -18,8 +18,6 @@ zoom, scroll and compare.
 
 > This app is for looking at your images. It is not a medical device and does
 > not replace your doctor's reading of them.
-
-![A knee CT zoomed in, showing the fine structure of the bone](docs/images/ct.png)
 
 ## Install
 
@@ -33,7 +31,7 @@ You do this once. It needs [Node.js](https://nodejs.org/en/download)
 2. Open **Terminal** and run:
 
    ```sh
-   git clone https://github.com/sedhossein/scan-lightbox
+   git clone --depth 1 https://github.com/sedhossein/scan-lightbox
    cd scan-lightbox
    npm install
    npm start
@@ -50,7 +48,7 @@ You do this once. It needs [Node.js](https://nodejs.org/en/download)
 2. Close Command Prompt, open it again, and run:
 
    ```bat
-   git clone https://github.com/sedhossein/scan-lightbox
+   git clone --depth 1 https://github.com/sedhossein/scan-lightbox
    cd scan-lightbox
    npm install
    npm start
@@ -64,7 +62,7 @@ You do this once. It needs [Node.js](https://nodejs.org/en/download)
 2. In a terminal, run:
 
    ```sh
-   git clone https://github.com/sedhossein/scan-lightbox
+   git clone --depth 1 https://github.com/sedhossein/scan-lightbox
    cd scan-lightbox
    npm install
    npm start
@@ -128,7 +126,7 @@ National Library of Medicine.*
 | --- | --- |
 | ![Three directions](docs/images/three-views.png) | ![Two scans side by side](docs/images/side-by-side.png) |
 
-The screenshots show the Visible Human example scans, courtesy of the U.S.
+The pictures show the Visible Human example scans, courtesy of the U.S.
 National Library of Medicine. The library does not endorse this app, and these
 copies (from NCI Imaging Data Commons) may not be its most current data.
 
