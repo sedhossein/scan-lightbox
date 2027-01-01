@@ -24,6 +24,7 @@ input[type=range] { accent-color: var(--accent); }
 .top strong { font-size: 15px; margin-right: 8px; }
 .spacer { flex: 1; }
 .note, small { color: var(--muted); }
+#credit:not([hidden]) ~ .note { display: none; }
 #list { grid-column: 1; overflow-y: auto; padding: 4px 10px 20px;
   background: var(--surface); border-right: 1px solid var(--line); }
 #list h2 { font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
@@ -114,6 +115,7 @@ td { border-top: 1px solid var(--line); padding: 4px 8px; vertical-align: top;
   #list-toggle { display: block; }
   .top { grid-column: 1; flex-wrap: wrap; gap: 6px; padding: 7px; }
   .top strong, .spacer, .note { display: none; }
+  #credit { display: block; order: 1; width: 100%; font-size: 11px; }
   #status:empty { display: none; }
   main { grid-column: 1; grid-row: 2; }
   .bar { flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding: 6px; }
@@ -131,7 +133,7 @@ td { border-top: 1px solid var(--line); padding: 4px 8px; vertical-align: top;
 }
 @media (min-width: 701px) and (max-width: 900px) {
   body { grid-template-columns: 180px minmax(0, 1fr) auto; }
-  .note { display: none; }
+  .note:not(#credit) { display: none; }
   .thumbnail { width: 48px; height: 48px; }
   #panel { width: 220px; }
 }

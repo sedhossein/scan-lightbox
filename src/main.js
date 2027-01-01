@@ -302,7 +302,7 @@ function reset() {
   URL.revokeObjectURL(objectUrl);
   $('list').replaceChildren();
   $('tags').close();
-  for (const id of ['pdf', 'picture', 'text', 'pdf-open']) {
+  for (const id of ['pdf', 'picture', 'text', 'pdf-open', 'credit']) {
     $(id).hidden = true;
   }
   $('pdf').src = 'about:blank';
@@ -442,6 +442,31 @@ async function openLocalFolder() {
     await Promise.all(Array.from({length: 6}, worker));
     return files;
   });
+}
+
+// the online demo starts with example scans, until the visitor opens others
+async function openDemo(url) {
+  const session = opening;
+  $('status').textContent = 'Loading example scans…';
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`${response.status} for ${url}`);
+    }
+    const blob = await response.blob();
+    // the visitor may have opened something meanwhile
+    if (session !== opening) {
+      return;
+    }
+    const opened = open([new File([blob], 'example.zip')]);
+    $('credit').hidden = false;
+    await opened;
+  } catch (error) {
+    console.warn('No example scans', error);
+    if (session === opening) {
+      $('status').textContent = '';
+    }
+  }
 }
 
 function filter(name, args = {}) {
@@ -661,4 +686,8 @@ function setup() {
 setup();
 if (document.querySelector('meta[name="local-folder"]')) {
   openLocalFolder();
+}
+const demo = document.querySelector('meta[name="demo"]');
+if (demo) {
+  openDemo(demo.content);
 }
