@@ -8,7 +8,7 @@ Your hospital gave you a download or a CD full of files you cannot open?
 Choose that folder here. Every scan and report appears in one list, ready to
 zoom, scroll and compare.
 
-![Opening a folder, going through slices, zooming and measuring](docs/images/demo.gif)
+![A CT scan open in Scan Lightbox, with the list of scans](docs/images/viewer.png)
 
 - **Private:** your files stay on your computer. Nothing is uploaded, and
   there is no account.
@@ -105,8 +105,6 @@ npm start -- ~/Downloads/my-scans
 
 ## Screenshots
 
-![A CT scan open](docs/images/viewer.png)
-
 | Measure | Paint |
 | --- | --- |
 | ![Measuring](docs/images/measure.png) | ![Painting an area](docs/images/paint.png) |
@@ -115,7 +113,7 @@ npm start -- ~/Downloads/my-scans
 | --- | --- |
 | ![Three directions](docs/images/three-views.png) | ![Two scans side by side](docs/images/side-by-side.png) |
 
-The animation and screenshots show made-up scans, not a real person.
+The screenshots show made-up scans, not a real person.
 
 ## More
 
