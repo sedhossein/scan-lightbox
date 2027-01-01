@@ -49,6 +49,8 @@ export class Viewer extends EventTarget {
   #smoothing = true;
   #zoom = new Map();
   #queue = Promise.resolve();
+  // changes each time everything is forgotten
+  #session = 0;
   #sync = true;
   #resizeObserver;
 
@@ -173,6 +175,8 @@ export class Viewer extends EventTarget {
 
   /** Forget everything: data, edits and settings. */
   clear() {
+    this.#session++;
+    this.#queue = Promise.resolve();
     this.app.abortAllLoads();
     this.app.reset();
     this.app.getStageController().setDataViewConfigs({});
@@ -214,6 +218,7 @@ export class Viewer extends EventTarget {
   }
 
   async #load(item, onProgress) {
+    const session = this.#session;
     let entry = this.#cache.get(item.id);
     if (!entry) {
       let files = item.files;
@@ -231,6 +236,9 @@ export class Viewer extends EventTarget {
           console.warn('Could not load annotation file', error);
         }
       }
+    }
+    if (session !== this.#session) {
+      return entry;
     }
     // most recently used last
     this.#cache.delete(item.id);
@@ -261,9 +269,16 @@ export class Viewer extends EventTarget {
    * @returns {Promise} Resolved once displayed.
    */
   show(item, layout, other, onProgress) {
+    const session = this.#session;
     const run = async () => {
+      if (session !== this.#session) {
+        return;
+      }
       const entry = await this.#load(item, onProgress);
       const second = other ? await this.#load(other, onProgress) : undefined;
+      if (session !== this.#session) {
+        return;
+      }
       this.#current = entry;
       this.#second = second;
       this.#layout = layout;
@@ -404,19 +419,32 @@ export class Viewer extends EventTarget {
     }
   }
 
-  maximumSlice() {
-    return this.group()?.getPositionHelper().getMaximumScrollValue() ?? 0;
+  // what the slider moves through: slices, or the frames of a recording
+  #axis(element) {
+    const helper = this.group(element)?.getPositionHelper();
+    if (!helper) {
+      return undefined;
+    }
+    const frames = helper.getMaximumScrollValue() === 0 &&
+      helper.getMaximumDimValue(3) > 0;
+    const dim = frames ? 3 : helper.getScrollDimIndex();
+    return {helper, dim, max: helper.getMaximumDimValue(dim)};
+  }
+
+  maximumSlice(element) {
+    return this.#axis(element)?.max ?? 0;
   }
 
   slice(element) {
-    return this.group(element)?.getPositionHelper()
-      .getCurrentPositionScrollValue() ?? 0;
+    const axis = this.#axis(element);
+    return axis?.helper.getCurrentPositionDimValue(axis.dim) ?? 0;
   }
 
   setSlice(index, element) {
-    const helper = this.group(element)?.getPositionHelper();
-    if (helper && index >= 0 && index <= helper.getMaximumScrollValue()) {
-      helper.setCurrentPosition(helper.getCurrentPositionAtScrollValue(index));
+    const axis = this.#axis(element);
+    if (axis && index >= 0 && index <= axis.max) {
+      axis.helper.setCurrentPosition(
+        axis.helper.getCurrentPositionAtDimValue(axis.dim, index));
     }
   }
 
@@ -464,6 +492,12 @@ export class Viewer extends EventTarget {
     }
   }
 
+  /** Number of slices of the displayed series, in its own direction. */
+  depth() {
+    return this.data.get(this.dataId)?.image?.getGeometry().getSize()
+      .get(2) ?? 1;
+  }
+
   /** Zoom level relative to the fitted image. */
   zoomLevel(element) {
     return this.#zoom.get(this.group(element)?.getDivId())?.target ?? 1;
@@ -487,7 +521,8 @@ export class Viewer extends EventTarget {
       }
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : 1);
       const pinch = event.ctrlKey || event.metaKey;
-      const stack = group.getPositionHelper().getMaximumScrollValue() > 0;
+      const max = this.maximumSlice(element);
+      const stack = max > 0;
       if (pinch || !stack || this.#tool === 'ZoomAndPan') {
         const rect = element.closest('.view').getBoundingClientRect();
         const speed = event.ctrlKey && Math.abs(delta) < 50 ? 0.01 : 0.002;
@@ -501,7 +536,6 @@ export class Viewer extends EventTarget {
         const steps = Math.trunc(scrolled / 40);
         if (steps !== 0) {
           scrolled = 0;
-          const max = group.getPositionHelper().getMaximumScrollValue();
           const next = this.slice(element) + Math.sign(steps) *
             Math.min(Math.abs(steps), 5);
           this.setSlice(Math.min(max, Math.max(0, next)), element);

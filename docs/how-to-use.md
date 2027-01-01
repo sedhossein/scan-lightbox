@@ -2,13 +2,23 @@
 
 ## 1. Open
 
-Press **Open folder** and choose the folder you got from the hospital. Keep the
-folder as it is: you do not need to sort or rename anything.
+Press **Open a folder** and choose the folder you got from the hospital. Keep
+the folder as it is: you do not need to sort or rename anything.
 
 The list on the left shows what was found. Pick an item to open it.
 
-Your browser may ask if you want to "upload" the folder. This is its usual
-wording: the files are only read on your computer.
+### Why does my browser ask a question?
+
+Browsers ask before a page may read a folder. The files are only read on your
+computer, whatever the wording.
+
+- Chrome and Edge may ask if the page can **view** the files.
+- Firefox and Safari may say **upload**. Nothing is sent anywhere.
+- To avoid any question, **drag the folder onto the page**, or start the app
+  with the folder: `npm start -- ~/Downloads/my-scans`
+
+Chrome and Edge do not let a page open your whole Downloads or Documents folder.
+Choose the folder inside it that holds your scans.
 
 ## 2. Look
 

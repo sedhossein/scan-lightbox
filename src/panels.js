@@ -72,8 +72,8 @@ function describe(annotation) {
 
 export class Panels {
 
-  // true when something was drawn or painted and not saved
-  dirty = false;
+  // what was drawn or painted and not saved yet
+  #unsaved = {measures: false, paint: false};
   segment = 1;
   #viewer;
   #hidden = new Map();
@@ -81,7 +81,14 @@ export class Panels {
   constructor(viewer) {
     this.#viewer = viewer;
     viewer.addEventListener('dataadd', (event) => this.#onData(event));
-    viewer.addEventListener('undoadd', () => this.dirty = true);
+    for (const [kind, types] of [
+      ['measures',
+        ['annotationadd', 'annotationupdate', 'annotationremove']],
+      ['paint', ['brushdraw', 'brushremove']]
+    ]) {
+      types.forEach((type) =>
+        viewer.addEventListener(type, () => this.#unsaved[kind] = true));
+    }
     for (const type of ['annotationadd', 'annotationupdate',
       'annotationremove', 'brushdraw', 'brushremove', 'labelschanged',
       'undo', 'redo']) {
@@ -89,8 +96,12 @@ export class Panels {
     }
   }
 
+  get dirty() {
+    return this.#unsaved.measures || this.#unsaved.paint;
+  }
+
   clear() {
-    this.dirty = false;
+    this.#unsaved = {measures: false, paint: false};
     this.segment = 1;
     this.#hidden.clear();
   }
@@ -180,6 +191,13 @@ export class Panels {
   #addToUndo = (command) =>
     this.#viewer.app.getUndoController().addToUndoStack(command);
 
+  // run an edit of the painted areas
+  #edit(command) {
+    command.execute();
+    this.#addToUndo(command);
+    this.#unsaved.paint = true;
+  }
+
   #segmentRow(maskId, segment) {
     const image = this.#viewer.data.get(maskId).image;
     if (!this.#hidden.has(maskId)) {
@@ -189,10 +207,8 @@ export class Panels {
     const colour = el('input', {type: 'color', title: 'Colour',
       value: rgbToHex(segment.displayRGBValue)});
     colour.onchange = () => {
-      const command = new ChangeSegmentColourCommand(
-        image, segment, hexToRgb(colour.value));
-      command.execute();
-      this.#addToUndo(command);
+      this.#edit(new ChangeSegmentColourCommand(
+        image, segment, hexToRgb(colour.value)));
     };
     const name = el('button', {className: 'name', textContent: segment.label,
       title: 'Paint this segment'});
@@ -209,9 +225,7 @@ export class Panels {
     };
     const remove = el('button', {textContent: '✕', title: 'Delete'});
     remove.onclick = () => {
-      const command = new DeleteSegmentCommand(image, segment);
-      command.execute();
-      this.#addToUndo(command);
+      this.#edit(new DeleteSegmentCommand(image, segment));
       this.render();
     };
     return el('li',
@@ -249,7 +263,7 @@ export class Panels {
         ...newUids(), SeriesDescription: 'Annotations'
       })), `annotations-${i + 1}.dcm`);
     }
-    this.dirty = false;
+    this.#unsaved.measures = false;
   }
 
   saveSegmentation(format) {
@@ -262,7 +276,7 @@ export class Panels {
     const source = this.#viewer.data.get(this.#viewer.dataId).image;
     download(dicomBlob(new factories[format]().toDicom(
       mask, this.#segments(), source, newUids())), `${format}.dcm`);
-    this.dirty = false;
+    this.#unsaved.paint = false;
   }
 
   render() {

@@ -38,7 +38,7 @@ function element(group, tag, vr, value) {
 
 const root = '1.2.826.0.1.3680043.10.999';
 
-function dicomFile(name, info, columns, rows, pixels) {
+export function dicomFile(name, info, columns, rows, pixels) {
   const uid = `${root}.${info.series}.${info.number}`;
   const imageClass = '1.2.840.10008.5.1.4.1.1.2';
   const meta = [
@@ -66,6 +66,7 @@ function dicomFile(name, info, columns, rows, pixels) {
     text(0x20, 0x0037, 'DS', '1\\0\\0\\0\\1\\0'),
     element(0x28, 0x0002, 'US', 1),
     text(0x28, 0x0004, 'CS', 'MONOCHROME2'),
+    ...info.frames ? [text(0x28, 0x0008, 'IS', String(info.frames))] : [],
     element(0x28, 0x0010, 'US', rows),
     element(0x28, 0x0011, 'US', columns),
     text(0x28, 0x0030, 'DS', `${info.spacing}\\${info.spacing}`),

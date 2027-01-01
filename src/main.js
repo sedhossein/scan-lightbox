@@ -1,6 +1,7 @@
 import {getAsSimpleTagValues, luts} from 'dwv';
-import {demoFiles} from './demo.js';
-import {readFiles, createThumbnail, parseDicom} from './library.js';
+import {
+  readFiles, createThumbnail, parseDicom, withPath
+} from './library.js';
 import {Viewer, shapes} from './viewer.js';
 import {Panels, download, el} from './panels.js';
 import './style.css';
@@ -31,6 +32,9 @@ let items = [];
 let selected;
 let objectUrl;
 let generation = 0;
+let opening = 0;
+// what to tell about the opened files
+let notice = '';
 let playing;
 // closed at first on small screens
 const startOpen = () => !matchMedia('(max-width: 700px)').matches;
@@ -127,16 +131,19 @@ function updateControls() {
   $('preset').value = controller.getCurrentWindowPresetName?.() ?? '';
   const single = images().length < 2;
   for (const option of $('layout').options) {
-    option.disabled = (option.value === 'mpr' && selected.files.length < 3) ||
+    option.disabled = (option.value === 'mpr' && viewer.depth() < 3) ||
       (['side', 'overlay'].includes(option.value) && single);
   }
   $('layout').value = viewer.layout;
   const two = ['side', 'overlay'].includes(viewer.layout);
   $('other-label').hidden = !two;
   $('sync-label').hidden = viewer.layout !== 'side';
+  // marks would not follow a rotated volume
+  const marked = viewer.derivedIds.length > 0;
   for (const button of all('[data-rotate]')) {
-    button.disabled = selected.files.length < 3;
+    button.disabled = viewer.depth() < 3 || marked;
   }
+  $('colourmap').value = controller.getColourMap?.() ?? 'plain';
   updatePosition();
   panels.render();
 }
@@ -177,7 +184,8 @@ async function showImages(layout) {
     if (current !== generation) {
       return;
     }
-    $('status').textContent = '';
+    $('status').textContent = notice;
+    $('threshold').value = 0;
     updateControls();
     const stack = viewer.maximumSlice() > 0;
     if (stack) {
@@ -203,12 +211,17 @@ function select(item) {
   URL.revokeObjectURL(objectUrl);
   objectUrl = item.blob ? URL.createObjectURL(item.blob) : undefined;
   $('empty').hidden = true;
-  $('status').textContent = '';
+  $('status').textContent = notice;
   $('pdf').hidden = item.type !== 'pdf';
   $('picture').hidden = item.type !== 'picture';
   $('text').hidden = item.type !== 'text';
   $('text').textContent = item.text ?? '';
   $('pdf').src = item.type === 'pdf' ? objectUrl : 'about:blank';
+  // phones do not show a pdf inside a page
+  $('pdf-open').hidden = item.type !== 'pdf';
+  if (item.type === 'pdf') {
+    $('pdf-open').href = objectUrl;
+  }
   if (item.type === 'picture') {
     $('picture').src = objectUrl;
   }
@@ -238,8 +251,9 @@ async function showList(session) {
       const picture = el('span', {className: 'thumbnail'});
       const detail = {
         pdf: 'PDF report', text: 'Text report', picture: 'Picture'
-      }[item.type] ?? (item.files.length === 1
-        ? '1 image' : `${item.files.length} slices`);
+      }[item.type] ??
+        (item.slices === 1 ? '1 image' : `${item.slices} ${
+          item.files.length === 1 ? 'frames' : 'slices'}`);
       const button = el('button', {className: 'item', item}, picture,
         el('span', {}, item.title, el('small', {textContent: detail})));
       button.onclick = () => select(item);
@@ -269,6 +283,8 @@ async function showList(session) {
 /** Forget the opened files, the edits and the settings. */
 function reset() {
   generation++;
+  opening++;
+  notice = '';
   stopPlaying();
   viewer.clear();
   panels.clear();
@@ -282,11 +298,12 @@ function reset() {
   URL.revokeObjectURL(objectUrl);
   $('list').replaceChildren();
   $('tags').close();
-  for (const id of ['pdf', 'picture', 'text', 'start-over']) {
+  for (const id of ['pdf', 'picture', 'text', 'pdf-open']) {
     $(id).hidden = true;
   }
   $('pdf').src = 'about:blank';
   $('empty').hidden = false;
+  document.body.classList.add('start');
   $('status').textContent = '';
   updateControls();
 }
@@ -298,53 +315,144 @@ async function open(files) {
     return;
   }
   reset();
-  try {
-    const result = await readFiles(files,
-      (text) => $('status').textContent = text);
-    items = result.items;
-    $('status').textContent = items.length === 0
-      ? 'No scan or report found in these files'
-      : (result.failed ? `${result.failed} files could not be read` : '');
-    $('start-over').hidden = false;
-    const thumbnails = await showList(items);
-    const first = images()[0] ?? items[0];
-    if (first) {
-      select(first);
+  // something else may be opened while this is read
+  const session = opening;
+  const status = (text) => {
+    if (session === opening) {
+      $('status').textContent = text;
     }
+  };
+  document.body.classList.remove('start');
+  $('empty').hidden = true;
+  try {
+    const result = await readFiles(files, status);
+    if (session !== opening) {
+      return;
+    }
+    items = result.items;
+    const skipped = result.failed === 1
+      ? '1 file could not be read'
+      : `${result.failed} files could not be read`;
+    notice = result.failed ? skipped : '';
+    status(notice);
+    if (items.length === 0) {
+      reset();
+      $('status').textContent = 'No scan or report found there' +
+        (result.failed ? `, ${skipped}` : '');
+      return;
+    }
+    const thumbnails = await showList(items);
+    select(images()[0] ?? items[0]);
     await thumbnails();
   } catch (error) {
     console.error(error);
-    $('status').textContent = `Could not read the files: ${error.message}`;
+    status(`Could not read the files: ${error.message}`);
   }
 }
 
 // files of a dropped folder
-async function walk(entry, path, result) {
+async function walkEntry(entry, path, result) {
   if (entry.isFile) {
     const file = await new Promise((ok, ko) => entry.file(ok, ko));
-    result.push(file);
+    result.push(withPath(file, path + file.name));
   } else {
     const reader = entry.createReader();
     let children;
     do {
       children = await new Promise((ok, ko) => reader.readEntries(ok, ko));
       for (const child of children) {
-        await walk(child, `${path}${entry.name}/`, result);
+        await walkEntry(child, `${path}${entry.name}/`, result);
       }
     } while (children.length > 0);
   }
 }
 
+// files of a chosen folder
+async function walkHandle(folder, path, result) {
+  for await (const entry of folder.values()) {
+    if (entry.kind === 'file') {
+      result.push(
+        withPath(await entry.getFile(), `${path}${entry.name}`));
+    } else {
+      await walkHandle(entry, `${path}${entry.name}/`, result);
+    }
+  }
+}
+
+// files found while searching a folder or a drop
+async function openFound(find) {
+  $('status').textContent = 'Looking for files…';
+  try {
+    const files = await find();
+    $('status').textContent =
+      files.length === 0 ? 'There are no files there' : '';
+    await open(files);
+  } catch (error) {
+    console.error(error);
+    $('status').textContent = `Could not read the folder: ${error.message}`;
+  }
+}
+
+// the folder picker of Chrome and Edge reads the files in place, the folder
+// field of other browsers calls it an upload
+async function chooseFolder() {
+  if (!window.showDirectoryPicker) {
+    $('folder-input').click();
+    return;
+  }
+  let folder;
+  try {
+    folder = await window.showDirectoryPicker();
+  } catch (error) {
+    // not allowed in some embedded pages
+    if (error.name !== 'AbortError') {
+      $('folder-input').click();
+    }
+    return;
+  }
+  await openFound(async () => {
+    const files = [];
+    await walkHandle(folder, `${folder.name}/`, files);
+    return files;
+  });
+}
+
+// a folder given to `npm start`, served by the local server
+async function openLocalFolder() {
+  await openFound(async () => {
+    const paths = await (await fetch('__local__/files')).json();
+    const files = [];
+    let next = 0;
+    const worker = async () => {
+      while (next < paths.length) {
+        const index = next++;
+        const response = await fetch(`__local__/file/${index}`);
+        if (!response.ok) {
+          throw new Error(`cannot read ${paths[index]}`);
+        }
+        files[index] = withPath(new File([await response.blob()],
+          paths[index].split('/').pop()), paths[index]);
+        $('status').textContent = `Reading ${index + 1} / ${paths.length}`;
+      }
+    };
+    await Promise.all(Array.from({length: 6}, worker));
+    return files;
+  });
+}
+
 function filter(name, args = {}) {
+  const tool = viewer.tool;
   viewer.setTool('Filter');
   viewer.app.setToolFeatures({
     filterName: name, runArgs: {dataId: viewer.dataId, ...args}, run: true});
-  viewer.setTool('ZoomAndPan');
+  viewer.setTool(tool);
   updateControls();
 }
 
 async function showTags() {
   const elements = await parseDicom(selected.files[0]);
+  // the pixels are not a detail, and large
+  delete elements['7FE00010'];
   const rows = Object.entries(getAsSimpleTagValues(elements))
     .map(([name, value]) => el('tr', {},
       el('td', {textContent: name}),
@@ -355,14 +463,19 @@ async function showTags() {
 }
 
 function setup() {
-  for (const id of ['open-folder', 'open-files']) {
-    $(id).addEventListener('change', (event) => {
-      const files = [...event.target.files];
-      event.target.value = '';
+  for (const input of [$('folder-input'), $('files-input')]) {
+    input.addEventListener('change', () => {
+      const files = [...input.files];
+      input.value = '';
       open(files);
     });
   }
-  $('demo').onclick = () => open(demoFiles());
+  for (const button of all('[data-open="folder"]')) {
+    button.onclick = chooseFolder;
+  }
+  for (const button of all('[data-open="files"]')) {
+    button.onclick = () => $('files-input').click();
+  }
   $('help-button').onclick = () => $('help').showModal();
   $('list-toggle').onclick = () => document.body.classList.toggle('list-open');
   $('start-over').onclick = () => {
@@ -370,26 +483,40 @@ function setup() {
       reset();
     }
   };
+  addEventListener('beforeunload', (event) => {
+    if (panels.dirty) {
+      event.preventDefault();
+    }
+  });
 
+  const hasFiles = (event) => event.dataTransfer.types.includes('Files');
   addEventListener('dragover', (event) => {
-    event.preventDefault();
-    document.body.classList.add('dragging');
+    if (hasFiles(event)) {
+      event.preventDefault();
+      document.body.classList.add('dragging');
+    }
   });
   addEventListener('dragleave', (event) => {
     if (!event.relatedTarget) {
       document.body.classList.remove('dragging');
     }
   });
-  addEventListener('drop', async (event) => {
+  addEventListener('drop', (event) => {
+    if (!hasFiles(event)) {
+      return;
+    }
     event.preventDefault();
     document.body.classList.remove('dragging');
+    // the entries are only there during the event
     const entries = [...event.dataTransfer.items]
       .map((item) => item.webkitGetAsEntry()).filter(Boolean);
-    const files = [];
-    for (const entry of entries) {
-      await walk(entry, '', files);
-    }
-    open(files);
+    openFound(async () => {
+      const files = [];
+      for (const entry of entries) {
+        await walkEntry(entry, '', files);
+      }
+      return files;
+    });
   });
 
   for (const button of all('[data-tool]')) {
@@ -500,7 +627,9 @@ function setup() {
 
   addEventListener('keydown', (event) => {
     if (!isImage() || $('tags').open ||
-      ['INPUT', 'SELECT'].includes(event.target.tagName)) {
+      ['INPUT', 'SELECT'].includes(event.target.tagName) ||
+      // space presses the focused button
+      (event.key === ' ' && event.target.tagName === 'BUTTON')) {
       return;
     }
     const command = event.ctrlKey || event.metaKey;
@@ -526,3 +655,6 @@ function setup() {
 }
 
 setup();
+if (document.querySelector('meta[name="local-folder"]')) {
+  openLocalFolder();
+}

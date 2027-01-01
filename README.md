@@ -8,7 +8,7 @@ pictures, the reports and the notes.
 
 Your files **stay on your computer**. Nothing is uploaded.
 
-![A scan open in Scan Viewer](docs/images/viewer.png)
+![The first page: open a folder or open files](docs/images/start.png)
 
 > This app is for looking at your images. It is not a medical device and does
 > not replace your doctor's reading of them.
@@ -24,13 +24,22 @@ npm install && npm start
 
 Your browser opens the app. It works on macOS, Windows and Linux.
 
+To open a folder straight away, add its location:
+
+```sh
+npm start -- ~/Downloads/my-scans
+```
+
+Your browser then shows everything at once, without asking any question.
+
 ## Open your scans
 
-- **Open folder**: choose the whole folder from your hospital. Unzip it first,
-  or use **Open files** and pick the ZIP.
+- **Open a folder**: choose the whole folder from your hospital. Unzip it
+  first, or use **Open files** and pick the ZIP.
 - **Open files**: one or a few files, or a ZIP.
-- You can also drag them onto the page.
-- No scans at hand? Press **Try the demo**.
+- **Drag and drop**: drop a folder or files onto the page.
+
+![A scan open in Scan Viewer](docs/images/viewer.png)
 
 Opening something new clears what was open before.
 
@@ -38,7 +47,7 @@ Opening something new clears what was open before.
 
 - See every scan as a small picture, grouped by body part and date
 - Zoom, move and change brightness
-- Scroll or play through CT and MRI slices
+- Scroll or play through CT and MRI slices, and moving recordings
 - Compare two scans side by side, or lay one over the other
 - See a scan from three directions
 - Measure lengths, areas and angles, and add labels
@@ -62,7 +71,7 @@ Opening something new clears what was open before.
 | --- | --- |
 | <img src="docs/images/phone.png" alt="Phone view" width="260"> | <img src="docs/images/phone-list.png" alt="List of scans on a phone" width="260"> |
 
-The screenshots show made-up demo scans.
+The screenshots show made-up scans, not a real person.
 
 ## More
 
