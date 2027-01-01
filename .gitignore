@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.DS_Store
+# never commit medical data
+*.dcm
+*.dicom
+*.zip
+*.pdf
+DICOMDIR
+scans/

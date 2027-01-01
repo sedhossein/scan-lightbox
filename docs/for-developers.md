@@ -1,0 +1,34 @@
+# For developers
+
+```sh
+npm install
+npm start          # development server, http://127.0.0.1:5173
+npm run build      # static site in dist/
+npm run preview    # serve the built site
+```
+
+It is a static site: no server side code, no database.
+
+| File | Does |
+| --- | --- |
+| `src/main.js` | the page: buttons, list, keys |
+| `src/library.js` | reads folders, files and ZIPs, makes thumbnails |
+| `src/viewer.js` | display, layouts, zoom, touch |
+| `src/panels.js` | measurements, painted areas, saving |
+| `src/demo.js` | creates the demo scans |
+
+The medical image work is done by the [dwv](https://github.com/ivmartel/dwv)
+library. Its version is fixed in `package.json` because `viewer.js` works around
+a few of its limits: drawing at the screen resolution, touch input, and rotating
+a scan that has measurements. Check these when updating it.
+
+## Publish on the web
+
+In the GitHub repository settings, under **Pages**, set the source to
+**GitHub Actions**. Each push to `main` then builds and publishes the site.
+
+## Never commit medical files
+
+Scans and reports contain names and birth dates. `.gitignore` blocks the usual
+file types, but files without an extension are not caught: keep real data
+outside this folder, and use the demo scans for screenshots.
