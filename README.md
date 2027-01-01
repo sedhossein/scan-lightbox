@@ -118,5 +118,6 @@ The screenshots show made-up scans, not a real person.
 ## More
 
 - [For developers](docs/for-developers.md)
+- [How to contribute](docs/contributing.md)
 - Built on [DWV](https://github.com/ivmartel/dwv), which reads and draws the
   medical images. Licence: [GPL-3.0](LICENSE).
