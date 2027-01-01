@@ -32,8 +32,7 @@ a scan that has measurements. Check these when updating it.
 
 `.github/dependabot.yml` asks Dependabot to look for new versions each Monday.
 It puts all of them, packages and GitHub Actions, in **one pull request**, and
-GitHub runs the checks on it on Linux, macOS and Windows. Merge it when they
-pass. While it stays open, Dependabot updates or replaces it instead of adding
+GitHub runs the check on it. Merge it when it passes. While it stays open, Dependabot updates or replaces it instead of adding
 more. No new versions means no pull request.
 
 Every version is written exactly, never `latest` or a range; a test checks it.

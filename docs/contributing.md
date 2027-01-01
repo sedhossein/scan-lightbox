@@ -42,5 +42,5 @@ The form is filled in for you with these questions:
 
 ## When it can be merged
 
-GitHub runs the checks on Linux, macOS and Windows. All three must pass, and
-your branch must be up to date with `main`.
+GitHub runs the same commands. That check must pass, and your branch must be
+up to date with `main`.
