@@ -10,7 +10,8 @@ the code. Keep it simple: this app is for people who only want to open their
 own scans.
 
 **Never add real medical files or screenshots of them**, yours or anyone's.
-They hold names and birth dates. Use made-up scans from `tests/demo-files.js`.
+They hold names and birth dates. In tests, use made-up scans from
+`tests/demo-files.js`. For screenshots, use `npm run examples`.
 
 ## Make your change
 
@@ -37,9 +38,9 @@ The form is filled in for you with these questions:
 - **What changed**: what does your pull request do?
 - **Why**: why do we need it?
 - **Screenshots**: if something looks different, show it before and after,
-  with made-up scans.
+  with the example scans.
 
 ## When it can be merged
 
-GitHub runs the checks on Linux, macOS and Windows. All three must pass, and
-your branch must be up to date with `main`.
+GitHub runs the same commands. That check must pass, and your branch must be
+up to date with `main`.

@@ -8,7 +8,7 @@
 
 ## Screenshots
 
-<!-- If something looks different: before and after, with made-up scans only -->
+<!-- If something looks different: before and after, with made-up or example scans only -->
 
 ## Checklist
 

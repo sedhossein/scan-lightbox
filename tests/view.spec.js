@@ -161,8 +161,16 @@ test('plays the frames of a recording', async ({page}) => {
   await expect(page.locator('#slice-text')).toHaveText('3 / 5');
   await wheel(page, 100);
   await expect(page.locator('#slice-text')).toHaveText('4 / 5');
+  // it plays fast: note every frame shown, a slow machine could miss one
+  await page.locator('#slice-text').evaluate((output) => {
+    window.shown = [];
+    new MutationObserver(() => window.shown.push(output.textContent))
+      .observe(output, {childList: true, characterData: true, subtree: true});
+  });
   await page.locator('#play').click();
-  await expect(page.locator('#slice-text')).toHaveText('1 / 5');
+  // after the last frame it starts over
+  await expect.poll(() => page.evaluate(() => window.shown))
+    .toEqual(expect.arrayContaining(['5 / 5', '1 / 5']));
 });
 
 test('two fingers zoom and one drags, on a phone', async ({page}) => {

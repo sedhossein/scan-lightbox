@@ -9,3 +9,4 @@ test-results/
 *.pdf
 DICOMDIR
 scans/
+examples/
