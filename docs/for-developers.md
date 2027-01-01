@@ -35,6 +35,10 @@ GitHub runs the checks on it on Linux, macOS and Windows. Merge it when they
 pass. While it stays open, Dependabot updates or replaces it instead of adding
 more. No new versions means no pull request.
 
+Every version is written exactly, never `latest` or a range; a test checks it.
+Dependabot does not watch the Node.js version and the build machines in the
+workflow (`node-version`, `runs-on`): raise those by hand.
+
 `konva` only gets small fixes this way: it has to match the version `dwv` uses.
 
 ## Publish on the web
