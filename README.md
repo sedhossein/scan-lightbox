@@ -1,8 +1,10 @@
-# Scan Lightbox
+# Scan Lightbox: free DICOM viewer for X-ray, CT and MRI
 
 [![Checks](https://github.com/sedhossein/scan-lightbox/actions/workflows/deploy.yml/badge.svg)](https://github.com/sedhossein/scan-lightbox/actions/workflows/deploy.yml)
 
-**See your own X-ray, CT and MRI results, on your own computer.**
+**See your own X-ray, CT and MRI results in your web browser.**
+
+### ▶ [Try it online](https://sedhossein.github.io/scan-lightbox/): nothing to install
 
 Your hospital gave you a download or a CD full of files you cannot open?
 Choose that folder here. Every scan and report appears in one list, ready to
@@ -18,6 +20,18 @@ zoom, scroll and compare.
 
 > This app is for looking at your images. It is not a medical device and does
 > not replace your doctor's reading of them.
+
+## Common questions
+
+**How do I open the CD or download from my hospital?** Unzip it if needed,
+then choose **Open a folder**. You do not need to find the right file.
+
+**What is a DICOM file (`.dcm`)?** The format hospitals use for medical images.
+Its files often have no extension at all, and a `DICOMDIR` file next to them.
+This app opens them.
+
+**Is it safe to use online?** The page reads your files inside your browser.
+It is built so that it cannot send them anywhere else.
 
 ## Install
 

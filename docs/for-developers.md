@@ -41,12 +41,10 @@ workflow (`node-version`, `runs-on`): raise those by hand.
 
 `konva` only gets small fixes this way: it has to match the version `dwv` uses.
 
-## Publish on the web
+## The online version
 
-In the GitHub repository settings, under **Pages**, set the source to
-**GitHub Actions**. Each push to `main` then builds and publishes the site, at
-`https://<your name>.github.io/scan-lightbox/`. Until then, pushes only run
-the checks.
+<https://sedhossein.github.io/scan-lightbox/> is published by GitHub Pages: each change merged
+into `main` is checked, built and published.
 
 ## Never commit medical files
 
