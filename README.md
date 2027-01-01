@@ -6,6 +6,9 @@
 
 ### ▶ [Try it online](https://sedhossein.github.io/scan-lightbox/): nothing to install
 
+The online version starts with example knee scans (about 20 MB to load). Open
+your own folder any time: it stays in your browser.
+
 Your hospital gave you a download or a CD full of files you cannot open?
 Choose that folder here. Every scan and report appears in one list, ready to
 zoom, scroll and compare.

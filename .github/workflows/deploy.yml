@@ -21,6 +21,9 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      # the online version opens example scans
+      - run: node scripts/build-demo.js
+        if: github.ref == 'refs/heads/main'
       - uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: dist
