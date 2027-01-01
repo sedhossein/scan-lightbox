@@ -39,7 +39,7 @@ const asDicomFile = (file) =>
   new File([file], file.name, {type: 'application/dicom'});
 
 /** Path of a file inside the opened folder. */
-export const pathOf = (file) =>
+const pathOf = (file) =>
   file.relativePath || file.webkitRelativePath || file.name;
 
 /** Remember the path of a file found in a folder. */

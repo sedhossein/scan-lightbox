@@ -1,5 +1,7 @@
 # Scan Lightbox
 
+[![Checks](https://github.com/sedhossein/scan-lightbox/actions/workflows/deploy.yml/badge.svg)](https://github.com/sedhossein/scan-lightbox/actions/workflows/deploy.yml)
+
 **See your own X-ray, CT and MRI results, on your own computer.**
 
 Your hospital gave you a download or a CD full of files you cannot open?

@@ -100,6 +100,53 @@ test('keeps saved measures, and warns about the others',
     expect(warned).toBe(1);
   });
 
+test('paints an area and saves it', async ({page}) => {
+  await show(page, 'Knee detail');
+  await page.locator('[data-tool="Brush"]').click();
+  const box = await page.locator('#stage .view').boundingBox();
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x - 30, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 30, y, {steps: 5});
+  await page.mouse.up();
+  await expect(page.locator('#segments li')).toHaveCount(1);
+  const download = page.waitForEvent('download');
+  await page.locator('[data-save="seg"]').click();
+  expect((await download).suggestedFilename()).toBe('seg.dcm');
+});
+
+test('changes the look, and a new scan starts plain', async ({page}) => {
+  await show(page, 'Knee front');
+  const picture = () => page.locator('#stage canvas').first()
+    .evaluate((canvas) => canvas.toDataURL());
+  const plain = await picture();
+  await page.locator('#invert').click();
+  await expect.poll(picture).not.toBe(plain);
+  await page.locator('[data-filter="Sharpen"]').click();
+  await show(page, 'Knee side');
+  await expect(page.locator('#colourmap')).toHaveValue('plain');
+});
+
+test('shows the details written in a file', async ({page}) => {
+  await show(page, 'Knee front');
+  await page.locator('#show-tags').click();
+  await page.locator('#tag-search').fill('Modality');
+  await expect(page.locator('#tag-rows tr:visible')).toContainText('CR');
+});
+
+test('moves both compared scans together', async ({page}) => {
+  await show(page, 'Knee detail');
+  await page.locator('#layout').selectOption('side');
+  await expect(page.locator('#stage .view')).toHaveCount(2);
+  await loaded(page);
+  const second = page.locator('#stage canvas').last();
+  const before = await second.evaluate((canvas) => canvas.toDataURL());
+  await page.locator('#zoom-in').click();
+  await expect.poll(() => second.evaluate((canvas) => canvas.toDataURL()))
+    .not.toBe(before);
+});
+
 test('plays the frames of a recording', async ({page}) => {
   const frames = 5;
   const pixels = new Int16Array(64 * 64 * frames)

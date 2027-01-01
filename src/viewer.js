@@ -31,7 +31,7 @@ export const shapes = {
   Bidimensional: 'Length and width'
 };
 
-export const filters = {Sharpen: 'Sharpen', Sobel: 'Edges',
+const filters = {Sharpen: 'Sharpen', Sobel: 'Edges',
   Threshold: 'Threshold'};
 
 // max number of series kept in memory, the edited ones are always kept
@@ -157,10 +157,6 @@ export class Viewer extends EventTarget {
 
   get tool() {
     return this.#tool;
-  }
-
-  get sharpness() {
-    return ratio;
   }
 
   // data of the displayed series

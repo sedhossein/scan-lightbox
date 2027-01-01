@@ -4,7 +4,6 @@
 npm install
 npm start          # development server, http://127.0.0.1:5173
 npm run build      # static site in dist/
-npm run preview    # serve the built site
 npm test           # browser tests, needs Google Chrome
 npm run lint
 ```
