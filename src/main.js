@@ -6,7 +6,8 @@ import {Viewer, shapes} from './viewer.js';
 import {Panels, download, el} from './panels.js';
 import './style.css';
 
-const bodyParts = {KNIE: 'Knee', KNEE: 'Knee', POLS: 'Wrist'};
+const bodyParts = {KNIE: 'Knee', KNEE: 'Knee', POLS: 'Wrist',
+  WHOLEBODY: 'Whole body'};
 const modalities = {CR: 'X-ray', DX: 'X-ray', CT: 'CT', MR: 'MRI'};
 
 const colourNames = {plain: 'Grey', invPlain: 'Inverted',

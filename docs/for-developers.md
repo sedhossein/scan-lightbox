@@ -19,6 +19,7 @@ one folder to the page, and refuses other computers and web sites.
 | `src/viewer.js` | display, layouts, zoom, touch |
 | `src/panels.js` | measurements, painted areas, saving |
 | `scripts/start.js` | `npm start` |
+| `scripts/get-examples.js` | `npm run examples`, the files are in `examples.json` |
 | `scripts/local-folder.js` | opens the folder given to `npm start` |
 | `tests/` | browser tests, with made-up scans from `demo-files.js` |
 

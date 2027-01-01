@@ -8,6 +8,7 @@
   "repository": "github:sedhossein/scan-lightbox",
   "scripts": {
     "start": "node scripts/start.js",
+    "examples": "node scripts/get-examples.js && node scripts/start.js examples",
     "build": "vite build",
     "test": "playwright test",
     "lint": "eslint ."

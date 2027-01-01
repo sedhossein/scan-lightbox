@@ -8,7 +8,7 @@ Your hospital gave you a download or a CD full of files you cannot open?
 Choose that folder here. Every scan and report appears in one list, ready to
 zoom, scroll and compare.
 
-![A CT scan open in Scan Lightbox, with the list of scans](docs/images/viewer.png)
+![Knee MRI open in Scan Lightbox, with the list of scans](docs/images/viewer.png)
 
 - **Private:** your files stay on your computer. Nothing is uploaded, and
   there is no account.
@@ -18,6 +18,8 @@ zoom, scroll and compare.
 
 > This app is for looking at your images. It is not a medical device and does
 > not replace your doctor's reading of them.
+
+![A knee CT zoomed in, showing the fine structure of the bone](docs/images/ct.png)
 
 ## Install
 
@@ -89,6 +91,19 @@ You can also open a folder straight from the terminal:
 npm start -- ~/Downloads/my-scans
 ```
 
+## Try it with real scans
+
+No scans at hand? This downloads real CT and MRI scans of knees (about 85 MB)
+and opens them:
+
+```sh
+npm run examples
+```
+
+They come from the [Visible Human Project](https://www.nlm.nih.gov/research/visible/visible_human.html),
+made from people who gave their bodies to science. *Courtesy of the U.S.
+National Library of Medicine.*
+
 ## What you can do
 
 - See every scan as a small picture, grouped by body part and date
@@ -113,7 +128,9 @@ npm start -- ~/Downloads/my-scans
 | --- | --- |
 | ![Three directions](docs/images/three-views.png) | ![Two scans side by side](docs/images/side-by-side.png) |
 
-The screenshots show made-up scans, not a real person.
+The screenshots show the Visible Human example scans, courtesy of the U.S.
+National Library of Medicine. The library does not endorse this app, and these
+copies (from NCI Imaging Data Commons) may not be its most current data.
 
 ## More
 
