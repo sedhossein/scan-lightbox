@@ -27,6 +27,16 @@ library. Its version is fixed in `package.json` because `viewer.js` works around
 a few of its limits: drawing at the screen resolution, touch input, and rotating
 a scan that has measurements. Check these when updating it.
 
+## Keeping up to date
+
+`.github/dependabot.yml` asks Dependabot to look for new versions each Monday.
+It puts all of them, packages and GitHub Actions, in **one pull request**, and
+GitHub runs the checks on it on Linux, macOS and Windows. Merge it when they
+pass. While it stays open, Dependabot updates or replaces it instead of adding
+more. No new versions means no pull request.
+
+`konva` only gets small fixes this way: it has to match the version `dwv` uses.
+
 ## Publish on the web
 
 In the GitHub repository settings, under **Pages**, set the source to

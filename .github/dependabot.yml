@@ -1,0 +1,25 @@
+# Every week one pull request with all the new versions, of the packages and
+# of the GitHub Actions together. The tests run on it.
+version: 2
+
+multi-ecosystem-groups:
+  all:
+    schedule:
+      interval: weekly
+      day: monday
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    patterns: ['*']
+    multi-ecosystem-group: all
+    # konva must stay the version dwv uses, it is updated when dwv allows it
+    ignore:
+      - dependency-name: konva
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+  - package-ecosystem: github-actions
+    directory: /
+    patterns: ['*']
+    multi-ecosystem-group: all

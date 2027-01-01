@@ -38,13 +38,64 @@ function element(group, tag, vr, value) {
 
 const root = '1.2.826.0.1.3680043.10.999';
 
+// one run length encoded frame of 16 bit pixels: high bytes, then low bytes
+function rle(pixels) {
+  const segments = [1, 0].map((half) => {
+    const bytes = new Uint8Array(pixels.buffer).filter(
+      (_, i) => i % 2 === half);
+    const runs = [];
+    for (let i = 0; i < bytes.length; i += 128) {
+      const run = bytes.subarray(i, i + 128);
+      runs.push(run.length - 1, ...run);
+    }
+    return runs.length % 2 ? [...runs, 0] : runs;
+  });
+  const header = new Uint32Array(16);
+  header.set([2, 64, 64 + segments[0].length]);
+  return [...new Uint8Array(header.buffer), ...segments.flat()];
+}
+
+// an item of encapsulated pixel data
+function item(tag, bytes = []) {
+  const result = new Uint8Array(8 + bytes.length);
+  const view = new DataView(result.buffer);
+  view.setUint16(0, 0xFFFE, true);
+  view.setUint16(2, tag, true);
+  view.setUint32(4, bytes.length, true);
+  result.set(bytes, 8);
+  return result;
+}
+
+function compressedPixels(pixels) {
+  const start = element(0x7FE0, 0x0010, 'OB', new Uint8Array(0));
+  // unknown length, the items follow
+  new DataView(start.buffer).setUint32(8, 0xFFFFFFFF, true);
+  return [start, item(0xE000), item(0xE000, rle(pixels)), item(0xE0DD)];
+}
+
+// a report saved as a scan file
+export function documentFile(name, title, content) {
+  const uid = `${root}.77.1`;
+  const meta = element(2, 0x0010, 'UI', '1.2.840.10008.1.2.1');
+  return new File([
+    new Uint8Array(128), encoder.encode('DICM'),
+    element(2, 0x0000, 'UL', new Uint32Array([meta.length])), meta,
+    element(8, 0x0018, 'UI', uid),
+    element(8, 0x0060, 'CS', 'DOC'),
+    element(0x20, 0x000D, 'UI', `${root}.1`),
+    element(0x42, 0x0010, 'ST', title),
+    element(0x42, 0x0011, 'OB', content)
+  ], name, {type: 'application/dicom'});
+}
+
 export function dicomFile(name, info, columns, rows, pixels) {
   const uid = `${root}.${info.series}.${info.number}`;
   const imageClass = '1.2.840.10008.5.1.4.1.1.2';
   const meta = [
     element(2, 0x0002, 'UI', imageClass),
     element(2, 0x0003, 'UI', uid),
-    element(2, 0x0010, 'UI', '1.2.840.10008.1.2.1')
+    element(2, 0x0010, 'UI',
+      info.rle ? '1.2.840.10008.1.2.5' : '1.2.840.10008.1.2.1')
   ];
   const metaLength = meta.reduce((sum, item) => sum + item.length, 0);
   const text = (group, tag, vr, value) => element(group, tag, vr, value);
@@ -76,7 +127,9 @@ export function dicomFile(name, info, columns, rows, pixels) {
     element(0x28, 0x0103, 'US', 1),
     text(0x28, 0x1050, 'DS', String(info.window[0])),
     text(0x28, 0x1051, 'DS', String(info.window[1])),
-    element(0x7FE0, 0x0010, 'OW', pixels)
+    ...info.rle
+      ? compressedPixels(pixels)
+      : [element(0x7FE0, 0x0010, 'OW', pixels)]
   ];
   return new File(parts, name, {type: 'application/dicom'});
 }
