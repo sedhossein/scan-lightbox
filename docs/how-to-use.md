@@ -1,4 +1,4 @@
-# How to use Scan Viewer
+# How to use Scan Lightbox
 
 ## 1. Open
 

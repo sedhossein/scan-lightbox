@@ -1,10 +1,11 @@
 {
-  "name": "scan-viewer",
+  "name": "scan-lightbox",
   "version": "1.0.0",
   "private": true,
   "description": "Open your own X-ray, CT and MRI files in the browser.",
   "license": "GPL-3.0",
   "type": "module",
+  "repository": "github:sedhossein/scan-lightbox",
   "scripts": {
     "start": "node scripts/start.js",
     "build": "vite build",

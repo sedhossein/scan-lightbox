@@ -31,7 +31,9 @@ a scan that has measurements. Check these when updating it.
 ## Publish on the web
 
 In the GitHub repository settings, under **Pages**, set the source to
-**GitHub Actions**. Each push to `main` then builds and publishes the site.
+**GitHub Actions**. Each push to `main` then builds and publishes the site, at
+`https://<your name>.github.io/scan-lightbox/`. Until then, pushes only run
+the checks.
 
 ## Never commit medical files
 

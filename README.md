@@ -1,4 +1,4 @@
-# Scan Viewer
+# Scan Lightbox
 
 Look at your own X-ray, CT and MRI results in your web browser.
 
@@ -15,11 +15,10 @@ Your files **stay on your computer**. Nothing is uploaded.
 
 ## Start
 
-You need [Node.js](https://nodejs.org) (version 22 or newer). Then, in this
-folder, run:
+You need [Node.js](https://nodejs.org) (version 22 or newer). Then run:
 
 ```sh
-npm install && npm start
+git clone https://github.com/sedhossein/scan-lightbox && cd scan-lightbox && npm install && npm start
 ```
 
 Your browser opens the app. It works on macOS, Windows and Linux.
@@ -39,7 +38,7 @@ Your browser then shows everything at once, without asking any question.
 - **Open files**: one or a few files, or a ZIP.
 - **Drag and drop**: drop a folder or files onto the page.
 
-![A scan open in Scan Viewer](docs/images/viewer.png)
+![A scan open in Scan Lightbox](docs/images/viewer.png)
 
 Opening something new clears what was open before.
 

@@ -6,13 +6,13 @@
   <meta name="description" content="Open your X-ray, CT and MRI files in the browser">
   <!-- the page cannot send anything to another server -->
   <meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:; form-action 'none'">
-  <title>Scan Viewer</title>
+  <title>Scan Lightbox</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='%234c8dff'/></svg>">
 </head>
 <body class="start">
   <header class="top">
     <button id="list-toggle" aria-label="Show the list of scans">☰</button>
-    <strong>Scan Viewer</strong>
+    <strong>Scan Lightbox</strong>
     <button class="primary when-open" data-open="folder">Open folder</button>
     <button class="when-open" data-open="files">Open files</button>
     <input type="file" id="folder-input" webkitdirectory hidden>
