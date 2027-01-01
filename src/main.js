@@ -231,7 +231,10 @@ function select(item) {
       $(id).hidden = true;
     }
     $('stage').hidden = false;
-    $('other').replaceChildren(...images().filter((entry) => entry !== item)
+    // scans of the same exam first: they share positions, others may not
+    const others = images().filter((entry) => entry !== item).sort((a, b) =>
+      (b.study === item.study) - (a.study === item.study));
+    $('other').replaceChildren(...others
       .map((entry, i) => new Option(`${i + 1}. ${entry.title}`, entry.id)));
     showImages('single');
   } else {
